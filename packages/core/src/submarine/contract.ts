@@ -2,7 +2,7 @@
  * Canonical submarine-swap tool contract — pay a Lightning invoice from Liquid
  * funds through the KaleidoSwap Boltz /v2 maker (kaleidoswap-maker-rs).
  *
- * The names match kaleido-mcp, which implements them over @kaleidorg/swap-sdk.
+ * The names match kaleido-mcp, which implements them over the `kaleidoswap` SDK.
  * Hosts with the SDK in-process (desktop sidecar, React Native) bind the same
  * names with `bindSubmarineTools`.
  *
