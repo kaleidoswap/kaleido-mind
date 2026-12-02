@@ -1,7 +1,7 @@
 # Publishing
 
 The repository is public: <https://github.com/kaleidoswap/kaleido-mind>.
-Two packages are published to npmjs.org under the `@kaleidorg` scope:
+Two packages are published to npmjs.org under the `@kaleidoswap` scope:
 
 | Package | Source | Workflow |
 |---|---|---|
@@ -30,7 +30,7 @@ published with provenance.
 ## Publishing by hand
 
 You only need this if the workflows are unavailable. You must be logged in to
-npm with publish rights on `@kaleidorg`.
+npm with publish rights on `@kaleidoswap`.
 
 ```bash
 pnpm install --frozen-lockfile
