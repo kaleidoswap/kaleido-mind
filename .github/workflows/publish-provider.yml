@@ -2,9 +2,8 @@ name: Publish npm package (@kaleidoswap/mind-provider)
 
 # Publishes apps/provider to npm on push to main. Guarded by a "skip if already
 # published" check, so it only actually publishes when apps/provider/package.json
-# version changes. Uses pnpm publish (not npm) so the `@kaleidoswap/mind`
-# workspace:^ dependency is rewritten to a real version range on publish. Authenticates
-# as an npm trusted publisher; the npm-release environment gates the publish job.
+# version changes. Authenticates as an npm trusted publisher; the npm-release
+# environment gates the publish job.
 on:
   push:
     branches: [main]
