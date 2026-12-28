@@ -15,8 +15,9 @@ Two packages are published to npmjs.org under the `@kaleidoswap` scope:
 Both workflows run on every push to `main` that touches their package. They
 publish only when the `version` in that package's `package.json` is not on npm
 yet, so a normal merge is a no-op. **Bumping a version and merging to `main`
-publishes it.** The workflows use the `NPM_TOKEN` repository secret. Core is
-published with provenance.
+publishes it.** The workflows publish as npm trusted publishers, with
+provenance and no stored npm token. The publish job waits for approval on the
+`npm-release` environment; the version check before it does not.
 
 1. Bump `packages/core/package.json` (and `apps/provider/package.json` when the
    sidecar changed; its `@kaleidoswap/mind` dependency is `workspace:^` and is
