@@ -3,7 +3,8 @@ name: Publish npm package (@kaleidoswap/mind)
 # Publishes packages/core to npm on push to main. The "skip if already
 # published" guard means it only actually publishes when the version in
 # packages/core/package.json changes — so a normal main push is a no-op until
-# you bump the version. Requires an NPM_TOKEN secret on the repo/org.
+# you bump the version. Authenticates as an npm
+# trusted publisher; the npm-release environment gates the publish job.
 on:
   push:
     branches: [main]
@@ -12,38 +13,19 @@ on:
   workflow_dispatch:
 
 jobs:
-  publish:
+  # Runs without approval, so a push that does not change the version is a no-op.
+  check:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write
     defaults:
       run:
         working-directory: packages/core
+    outputs:
+      already_published: ${{ steps.npm_check.outputs.already_published }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          registry-url: https://registry.npmjs.org
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - name: Install dependencies
-        working-directory: .
-        run: pnpm install --frozen-lockfile
-
-      - name: Type-check
-        run: pnpm run typecheck
-
-      - name: Build package
-        run: pnpm run build
 
       - name: Read package metadata
         id: pkg
@@ -65,18 +47,49 @@ jobs:
             echo "already_published=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Publish to npm with provenance
-        if: steps.npm_check.outputs.already_published == 'false' && github.event.repository.private == false
-        run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Publish to npm without provenance
-        if: steps.npm_check.outputs.already_published == 'false' && github.event.repository.private == true
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
       - name: Report already published version
         if: steps.npm_check.outputs.already_published == 'true'
         run: echo "Version already published. Nothing to do."
+
+  publish:
+    needs: check
+    if: needs.check.outputs.already_published == 'false'
+    runs-on: ubuntu-latest
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: packages/core
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: .
+        run: pnpm install --frozen-lockfile
+
+      - name: Type-check
+        run: pnpm run typecheck
+
+      - name: Build package
+        run: pnpm run build
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Install the npm CLI used to publish
+        run: npm install --global npm@11.21.3 --ignore-scripts --no-audit --no-fund
+
+      - name: Publish to npm
+        run: npm publish --provenance --access public
